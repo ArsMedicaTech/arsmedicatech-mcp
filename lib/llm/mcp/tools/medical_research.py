@@ -17,22 +17,30 @@ from typing import Any, Dict, List
 
 from amt_nano.services.apis import NCBI, ClinicalTrials, ICD10Code, Medline  # noqa: E402
 from amt_nano.logger import Logger  # noqa: E402
+from amt_nano.services.encryption import get_encryption_service
+from fastmcp.server.dependencies import get_http_request
+from starlette.requests import Request
+
 from .mcp_optimal_tools import mcp  # type: ignore  # noqa: E402
 
 # ── Singletons ────────────────────────────────────────────────────────────────
 _logger = Logger(name="medical_research")
-
-_ncbi = NCBI(
-    email=os.getenv("NCBI_EMAIL", ""),
-    logger=_logger,
-    api_key=os.getenv("NCBI_API_KEY", ""),
-)
-
 _medline = Medline(logger=_logger)
 _clinical_trials = ClinicalTrials(logger=_logger)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+def _get_ncbi(req: Request) -> NCBI:
+    """Instantiate NCBI client from per-request encrypted headers."""
+    enc = get_encryption_service()
+
+    enc_api_key = req.headers.get("x-ncbi-api-key", "")
+    enc_email = req.headers.get("x-ncbi-email", "")
+
+    api_key = enc.decrypt_api_key(enc_api_key) if enc_api_key else os.getenv("NCBI_API_KEY", "")
+    email = enc.decrypt_api_key(enc_email) if enc_email else os.getenv("NCBI_EMAIL", "")
+
+    return NCBI(email=email, logger=_logger, api_key=api_key)
 
 def _format_pubmed_results(hits: List[Dict[str, Any]], total: int) -> str:
     """Render PubMed hits as a readable string for the LLM / user."""
@@ -68,8 +76,10 @@ def search_pubmed(query: str, max_results: int = 10, with_abstracts: bool = True
         with_abstracts: If True, fetches the abstract for each article
                         (slower but more informative).
     """
+    req: Request = get_http_request()
+    ncbi = _get_ncbi(req)
     try:
-        hits, total = _ncbi.search_pubmed(
+        hits, total = ncbi.search_pubmed(
             query, max_records=max_results, with_abstract=with_abstracts
         )
         return _format_pubmed_results(hits, total)
