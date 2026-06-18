@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
@@ -6,23 +6,14 @@ ENV PORT=9000
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 RUN pip install --upgrade pip
 
-RUN pip install requests
-
-RUN echo "[project]\nname = \"ArsMedicaTech\"\nversion = \"0.1.0\"\ndescription = \"ArsMedicaTech\"\n" > pyproject.toml
-
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
-RUN pip install uv
-RUN uv pip install --no-cache-dir git+https://github.com/jlowin/fastmcp.git@main#egg=fastmcp --system
-RUN uv add fastmcp
-
-RUN pip install openai
-RUN pip install surrealdb
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY ./lib/llm/mcp ./
 
-# Migrations
 COPY ./settings.py .
 COPY ./lib/logger.py ./lib/logger.py
 
