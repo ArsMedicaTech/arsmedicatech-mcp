@@ -12,6 +12,7 @@ from tools import (  # noqa: F401
     mcp_icd_tools,
     mcp_medgemma_tools,
     mcp_optimal_tools,
+    medical_research,
 )
 
 # Import trees last to get the final mcp instance with all tools registered
