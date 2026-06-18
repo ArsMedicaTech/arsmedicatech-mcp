@@ -1,13 +1,30 @@
 """
 API service tools for MCP server - Medline, ClinicalTrials, and NCBI integration.
 """
-
+import os
 from typing import Any, Dict, List, Optional, Union
 
 from amt_nano.services.apis import NCBI, ClinicalTrials, ICD10Code, Medline
 from typing_extensions import TypedDict
 
+from amt_nano.services.encryption import get_encryption_service
+from fastmcp.server.dependencies import get_http_request
+from starlette.requests import Request
+
 from settings import logger
+
+
+def _get_ncbi(req: Request) -> NCBI:
+    """Instantiate NCBI client from per-request encrypted headers."""
+    enc = get_encryption_service()
+
+    enc_api_key = req.headers.get("x-ncbi-api-key", "")
+    enc_email = req.headers.get("x-ncbi-email", "")
+
+    api_key = enc.decrypt_api_key(enc_api_key) if enc_api_key else os.getenv("NCBI_API_KEY", "")
+    email = enc.decrypt_api_key(enc_email) if enc_email else os.getenv("NCBI_EMAIL", "")
+
+    return NCBI(email=email, logger=logger, api_key=api_key)
 
 
 def fetch_medline_info(icd10_code: str) -> Dict[str, Any]:
@@ -175,14 +192,8 @@ def fetch_pubmed_studies(
         Dictionary containing PubMed article data
     """
     try:
-        # TODO: Pass these in via headers from frontend...
-        ncbi_service = NCBI(
-            email="user@example.com", logger=logger, api_key="your_api_key_here"
-        )
-
-        raise NotImplementedError(
-            "NCBI service is not implemented yet"
-        )  # Placeholder for actual NCBI service implementation
+        # Get NCBI client
+        ncbi_service = _get_ncbi(get_http_request())
 
         # Fetch studies
         articles = ncbi_service.fetch_ncbi_studies(query, debug=False)
