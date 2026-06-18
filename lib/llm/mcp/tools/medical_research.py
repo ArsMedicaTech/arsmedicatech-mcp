@@ -63,7 +63,7 @@ def search_pubmed(query: str, max_results: int = 10, with_abstracts: bool = True
 
     Args:
         query:         Free-text or boolean PubMed query
-                       (e.g. "hematospermia[MeSH] AND etiology[subheading]").
+                       (e.g. "asthma[MeSH] AND etiology[subheading]").
         max_results:   Maximum number of articles to return (default 10).
         with_abstracts: If True, fetches the abstract for each article
                         (slower but more informative).
@@ -86,8 +86,7 @@ def fetch_medline_by_icd10(icd10_code: str) -> str:
     condition summaries, related links, and NIH resources.
 
     Args:
-        icd10_code: A valid ICD-10-CM code (e.g. "N50.1" for hematospermia,
-                    "J45.40" for asthma, "E11.9" for type-2 diabetes).
+        icd10_code: A valid ICD-10-CM code (e.g. "J45.40" for asthma, "E11.9" for type-2 diabetes).
     """
     try:
         code = ICD10Code(icd10_code.strip())
@@ -108,7 +107,7 @@ def search_clinical_trials(query: str) -> str:
 
     Args:
         query: Condition or intervention to search for
-               (e.g. "hematospermia", "prostatitis", "seminal vesicle cyst").
+               (e.g. "asthma", "type 2 diabetes", "metformin", "COVID-19 vaccine").
     """
     try:
         result = _clinical_trials.fetch_clinical_trials(query)
