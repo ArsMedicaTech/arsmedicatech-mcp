@@ -68,7 +68,10 @@ async def rag(query: str) -> str:
     key = get_encryption_service().decrypt_api_key(enc_key)
 
     if not key:
-        raise ValueError("No OpenAI API key provided in the request headers.")
+        raise ValueError(
+            "x-session-token was present but could not be decrypted: "
+            "check that ENCRYPTION_KEY matches the encrypting service."
+        )
 
     logger.debug(f"===> Using OpenAI API key: {key}")
 
