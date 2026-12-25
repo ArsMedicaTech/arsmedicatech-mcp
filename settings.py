@@ -108,3 +108,18 @@ APP_URL = (
 
 
 print("APP URL:", APP_URL)
+
+
+# Typesense ICD-10-CM search (mirrors arsmedicatech-nanoservices/settings.py —
+# amt_nano.services.icd_search_service imports these names directly)
+TYPESENSE_URL = os.environ.get("TYPESENSE_URL", "")
+TYPESENSE_API_KEY = os.environ.get("TYPESENSE_API_KEY", "")
+TYPESENSE_ICD_COLLECTION = os.environ.get("TYPESENSE_ICD_COLLECTION", "icd_codes")
+
+NER_SERVICE_URL = os.environ.get(
+    "NER_SERVICE_URL",
+    "http://ner.arsmedicatech-oss.svc.cluster.local/ner/extract",
+)
+NER_TIMEOUT_SECONDS = float(os.environ.get("NER_TIMEOUT_SECONDS", "10"))
+ICD_RANKING_ENABLED = os.environ.get("ICD_RANKING_ENABLED", "false").lower() == "true"
+ICD_RANKING_MODEL = os.environ.get("ICD_RANKING_MODEL", "")
